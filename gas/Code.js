@@ -106,11 +106,11 @@ function installTriggers_() {
 // No.を振り直す（下=最古が1、上=最新が連番）。行削除後に呼ぶ。
 function renumber_(sheet) {
   const last = sheet.getLastRow();
-  let n = 0;
-  for (let r = last; r >= 2; r--) {
-    sheet.getRange(r, 1).setValue(++n);
-  }
-  return n;
+  if (last < 2) return 0;
+  const values = [];
+  for (let r = 2; r <= last; r++) values.push([last - r + 1]);
+  sheet.getRange(2, 1, last - 1, 1).setValues(values);
+  return last - 1;
 }
 
 // sheet パラメータ名 → タブ名
