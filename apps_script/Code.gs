@@ -96,11 +96,11 @@ function installTriggers_() {
 // No.を振り直す（下=最古が1、上=最新が連番）。行削除後に呼ぶ。
 function renumber_(sheet) {
   const last = sheet.getLastRow();
-  let n = 0;
-  for (let r = last; r >= 2; r--) {
-    sheet.getRange(r, 1).setValue(++n);
-  }
-  return n;
+  if (last < 2) return 0;
+  const values = [];
+  for (let r = 2; r <= last; r++) values.push([last - r + 1]);
+  sheet.getRange(2, 1, last - 1, 1).setValues(values);
+  return last - 1;
 }
 
 function ok(obj) {
@@ -291,11 +291,15 @@ function doGet(e) {
       const sheet = ss.getSheetByName(
         (e.parameter || {}).sheet === "growth" ? GROWTH_SHEET : DATA_SHEET);
       const rows = [];
-      for (let r = 2; r <= sheet.getLastRow(); r++) {
-        rows.push({ no: sheet.getRange(r, 1).getValue(),
-                    url: String(sheet.getRange(r, 3).getValue()),
-                    text: String(sheet.getRange(r, 4).getValue()),
-                    media: String(sheet.getRange(r, 5).getValue()) });
+      const last = sheet.getLastRow();
+      if (last >= 2) {
+        const values = sheet.getRange(2, 1, last - 1, 5).getValues();
+        for (const row of values) {
+          rows.push({ no: row[0],
+                      url: String(row[2]),
+                      text: String(row[3]),
+                      media: String(row[4]) });
+        }
       }
       return ok({ rows });
     }
